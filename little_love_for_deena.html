@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#211a2e">
+<title>A Little Love for Deena</title>
+<style>
+  :root { --ink:#fffaf7; --pink:#f6b8cb; --deep:#211a2e; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; min-height:100%; overflow:hidden; }
+  body {
+    min-height:100svh; display:grid; place-items:center; color:var(--ink);
+    font-family: ui-rounded, "Trebuchet MS", system-ui, sans-serif;
+    background:
+      radial-gradient(ellipse at 18% 18%, #765b72 0%, transparent 42%),
+      radial-gradient(ellipse at 85% 78%, #594766 0%, transparent 40%),
+      linear-gradient(145deg, #292338 0%, #34283f 48%, #1d1b2b 100%);
+  }
+  .scene { position:relative; width:100%; min-height:100svh; display:grid; place-items:center; overflow:hidden; isolation:isolate; }
+  .scene::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.2; background-image:radial-gradient(#fff 0.7px, transparent .7px); background-size:31px 31px; mask-image:linear-gradient(transparent,black 20%,black 80%,transparent); }
+  .glow { position:absolute; width:min(78vw,620px); aspect-ratio:1; border-radius:50%; background:#f7b8d0; filter:blur(110px); opacity:.18; }
+  .content {
+    position:relative; z-index:2; width:min(92vw,520px); text-align:center;
+    padding:30px 22px 26px; border:1px solid #ffffff24; border-radius:34px;
+    background:linear-gradient(145deg,#ffffff14,#ffffff08);
+    box-shadow:0 28px 80px #100b1c55, inset 0 1px 0 #ffffff24;
+    backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+    transition:opacity .8s ease, transform .8s ease;
+  }
+  h1 { margin:0 0 8px; font-family:Georgia,serif; font-size:clamp(2rem,7vw,2.85rem); letter-spacing:-.045em; font-weight:600; text-shadow:0 3px 20px #100b1c70; }
+  h1 span { color:#ffc1d3; }
+  .subtitle { margin:0 0 8px; color:#f7dfe8; font-size:.96rem; letter-spacing:.025em; opacity:.9; }
+  .bear-wrap { position:relative; width:min(72vw,330px); margin:0 auto; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; outline:none; filter:drop-shadow(0 18px 24px #100b1c70); transition:transform .15s ease; }
+  .bear-wrap:active { transform:scale(.97); }
+  .bear-wrap:focus-visible { outline:3px solid #fff; outline-offset:8px; border-radius:30px; }
+  .bear { width:100%; height:auto; display:block; overflow:visible; }
+  .belly { transform-origin:200px 285px; transition:transform .15s ease; }
+  .bear-wrap.poked .belly { transform:scale(.94); }
+  .hint { margin:7px 0 0; color:#f8dce6; font-size:.9rem; letter-spacing:.02em; }
+  .status { min-height:1.8em; margin:13px 0 0; color:#ffd1df; font-family:Georgia,serif; font-size:1.15rem; font-style:italic; letter-spacing:.01em; }
+  .tap-count { display:inline-block; margin-top:5px; padding:6px 13px; border:1px solid #ffffff25; border-radius:99px; color:#f1d8e3; font-size:.75rem; letter-spacing:.06em; background:#ffffff0b; }
+  .hearts { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:3; }
+  .heart { position:absolute; bottom:34%; left:50%; font-size:24px; animation:float 1.15s ease-out forwards; }
+  @keyframes float { from{transform:translate(-50%,0) scale(.5);opacity:0} 20%{opacity:1} to{transform:translate(calc(-50% + var(--dx)), -150px) rotate(var(--rot)) scale(1.3);opacity:0} }
+  #rain { position:absolute; inset:0; width:100%; height:100%; z-index:1; opacity:0; transition:opacity 1.2s ease; }
+  .matrix-mode #rain { opacity:1; }
+  .matrix-mode .content { opacity:.17; transform:scale(.96); pointer-events:none; filter:blur(1px); }
+  .matrix-mode .glow { opacity:.03; }
+  .matrix-label { position:absolute; z-index:4; top:7%; left:0; right:0; text-align:center; color:#ffc5d8; font-size:clamp(1rem,4vw,1.3rem); letter-spacing:.12em; text-transform:uppercase; opacity:0; transition:opacity 1s ease; text-shadow:0 0 18px #ff8fb8; pointer-events:none; }
+  .matrix-mode .matrix-label { opacity:1; }
+  .replay { position:absolute; z-index:5; bottom:24px; left:50%; transform:translateX(-50%); border:1px solid #ffd2e055; background:#f4a9c52b; color:#fff8fb; border-radius:999px; padding:11px 20px; font:inherit; font-size:.9rem; letter-spacing:.04em; cursor:pointer; backdrop-filter:blur(12px); box-shadow:0 8px 30px #09071255; opacity:0; pointer-events:none; transition:opacity .5s ease,background .2s ease; }
+  .replay:hover { background:#f4a9c555; }
+  @media(max-height:700px) { .content { padding:18px 18px 16px; } .bear-wrap { width:min(60vw,270px); } h1 { font-size:2rem; } }
+  .matrix-mode .replay { opacity:1; pointer-events:auto; }
+  @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+</style>
+</head>
+<body>
+<main class="scene" id="scene">
+  <div class="glow"></div>
+  <canvas id="rain" aria-hidden="true"></canvas>
+  <div class="matrix-label">A whole universe of love for Deena</div>
+
+  <section class="content" aria-label="A little love message">
+    <h1>Hey, Deena! <span aria-hidden="true">♡</span></h1>
+    <p class="subtitle">This little bear has something to tell you.</p>
+
+    <div class="bear-wrap" id="bearButton" role="button" tabindex="0" aria-label="Poke the teddy bear's belly">
+      <svg class="bear" viewBox="0 0 400 430" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f6d5ad"/><stop offset=".55" stop-color="#d99d70"/><stop offset="1" stop-color="#b97755"/></linearGradient>
+          <linearGradient id="muzzle" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0d9"/><stop offset="1" stop-color="#e9c39d"/></linearGradient>
+          <radialGradient id="tummy"><stop stop-color="#fff0d8"/><stop offset="1" stop-color="#e8bd94"/></radialGradient>
+        </defs>
+        <!-- ears -->
+        <circle cx="104" cy="92" r="53" fill="#bd805d"/><circle cx="104" cy="92" r="30" fill="#e9a9a5"/>
+        <circle cx="296" cy="92" r="53" fill="#bd805d"/><circle cx="296" cy="92" r="30" fill="#e9a9a5"/>
+        <!-- legs and arms -->
+        <ellipse cx="135" cy="354" rx="72" ry="58" fill="url(#fur)"/>
+        <ellipse cx="265" cy="354" rx="72" ry="58" fill="url(#fur)"/>
+        <ellipse cx="82" cy="239" rx="49" ry="83" transform="rotate(28 82 239)" fill="url(#fur)"/>
+        <ellipse cx="318" cy="239" rx="49" ry="83" transform="rotate(-28 318 239)" fill="url(#fur)"/>
+        <!-- body -->
+        <ellipse cx="200" cy="275" rx="125" ry="126" fill="url(#fur)"/>
+        <ellipse cx="200" cy="285" rx="78" ry="88" fill="url(#tummy)" class="belly"/>
+        <!-- head -->
+        <circle cx="200" cy="151" r="112" fill="url(#fur)"/>
+        <ellipse cx="200" cy="187" rx="62" ry="43" fill="url(#muzzle)"/>
+        <!-- eyes -->
+        <ellipse cx="158" cy="145" rx="9" ry="12" fill="#38252a"/>
+        <ellipse cx="242" cy="145" rx="9" ry="12" fill="#38252a"/>
+        <circle cx="161" cy="141" r="3" fill="white"/><circle cx="245" cy="141" r="3" fill="white"/>
+        <!-- nose and smile -->
+        <path d="M188 174 Q200 163 212 174 Q211 188 200 188 Q189 188 188 174Z" fill="#59343a"/>
+        <path d="M200 187 Q198 202 184 202 M200 187 Q202 202 216 202" fill="none" stroke="#70434a" stroke-width="4" stroke-linecap="round"/>
+        <!-- blush -->
+        <ellipse cx="126" cy="181" rx="18" ry="9" fill="#e9959a" opacity=".55"/>
+        <ellipse cx="274" cy="181" rx="18" ry="9" fill="#e9959a" opacity=".55"/>
+        <!-- heart patch -->
+        <path d="M200 262 C184 244 159 257 166 278 C171 293 200 310 200 310 C200 310 229 293 234 278 C241 257 216 244 200 262Z" fill="#e987a8" opacity=".9"/>
+        <path d="M184 270 Q193 262 199 272" fill="none" stroke="#ffdce7" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+        <!-- paw pads -->
+        <ellipse cx="135" cy="366" rx="35" ry="23" fill="#e9aaa0"/>
+        <ellipse cx="265" cy="366" rx="35" ry="23" fill="#e9aaa0"/>
+        <circle cx="120" cy="346" r="9" fill="#e9aaa0"/><circle cx="143" cy="340" r="9" fill="#e9aaa0"/>
+        <circle cx="257" cy="340" r="9" fill="#e9aaa0"/><circle cx="280" cy="346" r="9" fill="#e9aaa0"/>
+        <!-- tiny bow -->
+        <path d="M255 64 Q278 39 290 65 Q278 85 255 64Z" fill="#e987a8"/>
+        <path d="M255 64 Q232 39 220 65 Q232 85 255 64Z" fill="#f5b4c6"/>
+        <circle cx="255" cy="64" r="8" fill="#ffe0e9"/>
+      </svg>
+    </div>
+    <p class="hint">Give my tummy a little poke ♡</p>
+    <p class="status" id="status" aria-live="polite">Psst… try it!</p>
+    <div class="tap-count" id="tapCount">0 / 3 little pokes</div>
+    <div class="hearts" id="hearts"></div>
+  </section>
+
+  <button class="replay" id="replay" type="button">Start over ↺</button>
+</main>
+<script>
+(() => {
+  const scene = document.getElementById('scene');
+  const bear = document.getElementById('bearButton');
+  const status = document.getElementById('status');
+  const tapCount = document.getElementById('tapCount');
+  const hearts = document.getElementById('hearts');
+  const replay = document.getElementById('replay');
+  const canvas = document.getElementById('rain');
+  const ctx = canvas.getContext('2d');
+  let pokes = 0, resetTimer, raining = false, animationId;
+  let columns = [], fontSize = 17;
+
+  function speakLove() {
+    if (!('speechSynthesis' in window)) {
+      status.textContent = 'I love you, Deena! ♡ (Your browser has no voice support)';
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const line = new SpeechSynthesisUtterance('I love you, Deena.');
+    line.lang = 'en-IN';
+    line.rate = 0.88;
+    line.pitch = 1.18;
+    line.volume = 1;
+    window.speechSynthesis.speak(line);
+  }
+
+  function popHeart() {
+    const heart = document.createElement('span');
+    heart.className = 'heart';
+    heart.textContent = ['♡','💕','💗','♥'][Math.floor(Math.random()*4)];
+    heart.style.setProperty('--dx', (Math.random()*180-90)+'px');
+    heart.style.setProperty('--rot', (Math.random()*50-25)+'deg');
+    heart.style.left = (35 + Math.random()*30)+'%';
+    hearts.appendChild(heart);
+    setTimeout(() => heart.remove(), 1200);
+  }
+
+  function poke() {
+    if (raining) return;
+    bear.classList.remove('poked');
+    void bear.offsetWidth;
+    bear.classList.add('poked');
+    setTimeout(() => bear.classList.remove('poked'), 180);
+    popHeart();
+
+    pokes++;
+    tapCount.textContent = `${pokes} / 3 little pokes`;
+    if (pokes < 3) {
+      speakLove();
+      status.textContent = 'I love you, Deena! ♡';
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => {
+        pokes = 0;
+        tapCount.textContent = '0 / 3 little pokes';
+      }, 2200);
+    } else {
+      clearTimeout(resetTimer);
+      status.textContent = 'A little love… becoming a whole lot of love!';
+      speakLove();
+      setTimeout(startRain, 650);
+    }
+  }
+
+  bear.addEventListener('click', poke);
+  bear.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); poke(); }
+  });
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(window.innerWidth*dpr);
+    canvas.height = Math.floor(window.innerHeight*dpr);
+    canvas.style.width = window.innerWidth+'px';
+    canvas.style.height = window.innerHeight+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    fontSize = window.innerWidth < 600 ? 14 : 17;
+    columns = Array(Math.ceil(window.innerWidth/fontSize)).fill(1).map(() => Math.random()*-40);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function drawRain() {
+    if (!raining) return;
+    ctx.fillStyle = 'rgba(17, 20, 27, 0.13)';
+    ctx.fillRect(0,0,window.innerWidth,window.innerHeight);
+    ctx.font = `600 ${fontSize}px ui-monospace, monospace`;
+    for (let i=0; i<columns.length; i++) {
+      const x = i*fontSize;
+      const y = columns[i]*fontSize;
+      const phrase = 'I LOVE YOU DEENA  ♥ ';
+      const char = phrase[Math.floor(Math.random()*phrase.length)];
+      ctx.fillStyle = Math.random() > .94 ? '#fff0f6' : (Math.random() > .25 ? '#ff9fc2' : '#d4ffdf');
+      ctx.shadowColor = '#ff79ad';
+      ctx.shadowBlur = 9;
+      ctx.fillText(char, x, y);
+      ctx.shadowBlur = 0;
+      if (y > window.innerHeight && Math.random() > .975) columns[i] = 0;
+      columns[i] += .65 + Math.random()*.8;
+    }
+    animationId = requestAnimationFrame(drawRain);
+  }
+
+  function startRain() {
+    if (raining) return;
+    raining = true;
+    scene.classList.add('matrix-mode');
+    ctx.fillStyle = '#11141b';
+    ctx.fillRect(0,0,window.innerWidth,window.innerHeight);
+    drawRain();
+  }
+
+  replay.addEventListener('click', () => {
+    raining = false;
+    cancelAnimationFrame(animationId);
+    window.speechSynthesis?.cancel();
+    scene.classList.remove('matrix-mode');
+    ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+    pokes = 0;
+    tapCount.textContent = '0 / 3 little pokes';
+    status.textContent = 'Psst… try it!';
+    clearTimeout(resetTimer);
+  });
+})();
+</script>
+</body>
+</html>
